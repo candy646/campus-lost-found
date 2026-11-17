@@ -19,15 +19,22 @@
             <span class="user-chip">
               {{ userStore.user.nickname || userStore.user.username }}
               <el-tag v-if="isAdmin()" size="small" type="danger" effect="dark" style="margin-left: 6px">管理员</el-tag>
+              <el-badge
+                v-if="pendingCount > 0"
+                :value="pendingCount"
+                type="warning"
+                class="chip-badge"
+              />
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="my">我的发布</el-dropdown-item>
+                <el-dropdown-item command="my">我的发布（{{ pendingCount }} 条待审核）</el-dropdown-item>
                 <el-dropdown-item v-if="isAdmin()" command="admin">管理后台</el-dropdown-item>
                 <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
+          <el-button link type="primary" class="logout-btn" @click="handleCommand('logout')">退出登录</el-button>
         </template>
         <template v-else>
           <el-button link type="primary" @click="router.push('/login')">登录</el-button>
@@ -39,11 +46,31 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
+import { onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { userStore, logout, isAdmin } from '../store/user'
+import { itemApi } from '../api'
 
 const router = useRouter()
+const route = useRoute()
+const pendingCount = ref(0)
+
+async function loadPending() {
+  if (!userStore.token) {
+    pendingCount.value = 0
+    return
+  }
+  try {
+    const data = await itemApi.mine({ status: 'PENDING', page: 1, size: 1 })
+    pendingCount.value = data.total
+  } catch (e) {
+    pendingCount.value = 0
+  }
+}
+
+onMounted(loadPending)
+watch(() => route.fullPath, loadPending)
 
 function goPublish() {
   if (!userStore.token) {
@@ -56,6 +83,7 @@ function goPublish() {
 function handleCommand(command) {
   if (command === 'logout') {
     logout()
+    pendingCount.value = 0
     ElMessage.success('已退出登录')
     router.push('/')
     return
@@ -158,6 +186,16 @@ function handleCommand(command) {
   display: flex;
   align-items: center;
   outline: none;
+}
+.logout-btn {
+  font-size: 14px;
+  color: #8a93a6;
+}
+.logout-btn:hover {
+  color: var(--pink);
+}
+.chip-badge {
+  margin-left: 8px;
 }
 @media (max-width: 860px) {
   .nav {
