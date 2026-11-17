@@ -1,0 +1,29 @@
+# ===== 后端构建产物 =====
+backend/target/
+*.jar.original
+
+# ===== 前端依赖与构建产物 =====
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ===== 运行时上传文件（保留内置示例图） =====
+backend/uploads/*
+!backend/uploads/seed/
+!backend/uploads/seed/*
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+*.ipr
+*.iws
+
+# ===== 系统与日志 =====
+.DS_Store
+Thumbs.db
+*.log
+logs/
+
+# ===== 本地配置 =====
+backend/src/main/resources/application-local.yml
