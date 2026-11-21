@@ -7,7 +7,6 @@
       </router-link>
       <nav class="nav">
         <router-link class="nav-item" to="/" exact-active-class="active">首页</router-link>
-        <router-link class="nav-item" to="/?type=LOST" active-class="">失物信息</router-link>
         <router-link class="nav-item" to="/?type=FOUND" active-class="">招领信息</router-link>
         <router-link class="nav-item" to="/my" active-class="active">我的发布</router-link>
         <router-link v-if="isAdmin()" class="nav-item" to="/admin" active-class="active">管理后台</router-link>
