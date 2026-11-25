@@ -141,7 +141,13 @@ async function loadStats() {
 function renderCharts() {
   if (activeTab.value !== 'dashboard') return
 
-  if (!pieChart && pieRef.value) pieChart = echarts.init(pieRef.value)
+  if (!pieChart && pieRef.value) {
+    pieChart = echarts.init(pieRef.value, null, {
+      renderer: 'canvas',
+      width: pieRef.value.clientWidth || 480,
+      height: pieRef.value.clientHeight || 300
+    })
+  }
   if (!lineChart && lineRef.value) lineChart = echarts.init(lineRef.value)
   if (!barChart && barRef.value) barChart = echarts.init(barRef.value)
 
@@ -203,6 +209,13 @@ function renderCharts() {
       }
     ]
   })
+
+  // 图表容器在标签页切换后才获得真实尺寸，补一次 resize 防止饼图挤在左上角
+  requestAnimationFrame(() => {
+    pieChart?.resize()
+    lineChart?.resize()
+    barChart?.resize()
+  })
 }
 
 async function audit(row, status) {
@@ -230,7 +243,17 @@ function handleResize() {
 watch(activeTab, async (value) => {
   if (value === 'dashboard') {
     await nextTick()
-    renderCharts()
+    // 标签页刚显示时容器尺寸可能仍为 0，先销毁旧实例，待布局稳定后重建图表
+    pieChart?.dispose()
+    lineChart?.dispose()
+    barChart?.dispose()
+    pieChart = null
+    lineChart = null
+    barChart = null
+    setTimeout(() => {
+      renderCharts()
+      handleResize()
+    }, 120)
   }
 })
 
