@@ -49,11 +49,30 @@ import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { userStore, logout, isAdmin } from '../store/user'
-import { itemApi } from '../api'
+import { authApi, itemApi } from '../api'
 
 const router = useRouter()
 const route = useRoute()
 const pendingCount = ref(0)
+
+// 用后端身份校正本地缓存的角色，避免旧缓存导致管理员看不到“管理后台”
+async function syncUser() {
+  if (!userStore.token) return
+  try {
+    const me = await authApi.me()
+    if (me) {
+      userStore.user = me
+      localStorage.setItem('user', JSON.stringify(me))
+    }
+  } catch (e) {
+    /* 忽略：token 失效时由请求拦截器统一处理 */
+  }
+}
+
+onMounted(() => {
+  syncUser()
+  loadPending()
+})
 
 async function loadPending() {
   if (!userStore.token) {
@@ -68,9 +87,7 @@ async function loadPending() {
   }
 }
 
-onMounted(loadPending)
 watch(() => route.fullPath, loadPending)
-
 function goPublish() {
   if (!userStore.token) {
     router.push({ path: '/login', query: { redirect: '/publish' } })
