@@ -12,6 +12,17 @@
     </section>
 
     <div class="container">
+      <el-alert
+        v-if="pendingCount > 0"
+        class="pending-alert"
+        type="warning"
+        show-icon
+        :closable="false"
+        :title="`你有 ${pendingCount} 条信息待管理员审核，审核通过后才会显示在首页`"
+      >
+        <el-button link type="primary" @click="router.push('/my')">去我的发布查看</el-button>
+      </el-alert>
+
       <div class="stats">
         <div class="stat-card">
           <div class="stat-num">{{ stats.total }}</div>
@@ -84,6 +95,7 @@ import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ItemCard from '../components/ItemCard.vue'
 import { categoryApi, itemApi, statsApi } from '../api'
+import { userStore } from '../store/user'
 
 const route = useRoute()
 const router = useRouter()
@@ -103,6 +115,7 @@ const type = ref('')
 const page = ref(1)
 const size = ref(8)
 const total = ref(0)
+const pendingCount = ref(0)
 
 const stats = reactive({
   total: 0,
@@ -139,6 +152,16 @@ async function loadStats() {
   })
 }
 
+async function loadPending() {
+  if (!userStore.token) return
+  try {
+    const data = await itemApi.mine({ status: 'PENDING', page: 1, size: 1 })
+    pendingCount.value = data.total
+  } catch (e) {
+    pendingCount.value = 0
+  }
+}
+
 function doSearch() {
   page.value = 1
   loadItems()
@@ -171,10 +194,19 @@ onMounted(async () => {
   categories.value = await categoryApi.list()
   loadItems()
   loadStats()
+  loadPending()
 })
 </script>
 
 <style scoped>
+.pending-alert {
+  margin-top: 20px;
+  border-radius: 10px;
+}
+.pending-alert :deep(.el-alert__title) {
+  white-space: normal;
+  line-height: 1.6;
+}
 .hero {
   position: relative;
   background: linear-gradient(115deg, #3b70f5 0%, #3d7df0 45%, #22c4c9 100%);
