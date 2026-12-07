@@ -90,9 +90,6 @@ INSERT INTO category (id, name, sort_order) VALUES
 (5, '其他', 5);
 
 INSERT INTO item (id, user_id, category_id, type, title, description, location, happen_time, image_url, status, view_count, created_at) VALUES
-(1, 2, 1, 'LOST', '学生校园卡',
- '卡面姓名为张同学，学号开头 2024，外套绿色卡套，卡套内还夹着一张饭卡，捡到请联系我，必有重谢。',
- '第二食堂二楼', DATE_SUB(NOW(), INTERVAL 1 DAY), '/uploads/seed/card.jpg', 'PUBLISHED', 26, DATE_SUB(NOW(), INTERVAL 1 DAY)),
 (2, 3, 2, 'FOUND', '黑色蓝牙耳机',
  '捡到一副黑色入耳式耳机，带充电盒，盒身有轻微磨痕，已交至图书馆前台，请描述特征后认领。',
  '图书馆四楼自习区', DATE_SUB(NOW(), INTERVAL 1 DAY), '/uploads/seed/earphone.jpg', 'PUBLISHED', 41, DATE_SUB(NOW(), INTERVAL 1 DAY)),
@@ -122,6 +119,4 @@ INSERT INTO item (id, user_id, category_id, type, title, description, location, 
  '六号宿舍楼一楼', DATE_SUB(NOW(), INTERVAL 6 DAY), '/uploads/seed/keys.jpg', 'RETURNED', 15, DATE_SUB(NOW(), INTERVAL 6 DAY));
 
 INSERT INTO message (item_id, from_user_id, content, created_at) VALUES
-(1, 3, '同学你好，我在第二食堂二楼见过类似的卡，可以明天中午一起去找找。', DATE_SUB(NOW(), INTERVAL 20 HOUR)),
-(1, 2, '太好了，谢谢！我中午 12 点在食堂门口等。', DATE_SUB(NOW(), INTERVAL 19 HOUR)),
 (2, 4, '请问耳机盒上有没有刻字？我的那副盒盖内侧有名字缩写。', DATE_SUB(NOW(), INTERVAL 18 HOUR));

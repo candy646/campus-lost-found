@@ -51,23 +51,35 @@
             />
           </el-form-item>
 
-          <el-form-item label="物品图片">
-            <el-upload
-              class="uploader"
-              :show-file-list="false"
-              :http-request="handleUpload"
-              :before-upload="beforeUpload"
+          <el-form-item label="物品图片（可选，不添加也可以直接提交）">
+            <div class="img-actions">
+              <el-button class="img-btn" @click="pickCamera">📷 现场拍照</el-button>
+              <el-button class="img-btn" @click="pickAlbum">🖼 从图库选择</el-button>
+            </div>
+            <input
+              ref="cameraInput"
+              type="file"
               accept="image/*"
-            >
-              <div class="upload-box">
-                <img v-if="form.imageUrl" :src="form.imageUrl" alt="预览" />
-                <div v-else class="upload-empty">
-                  <span class="plus">＋</span>
-                  <span>上传图片（JPG / PNG，5MB 以内）</span>
-                </div>
+              capture="environment"
+              style="display: none"
+              @change="onPickFile"
+            />
+            <input
+              ref="albumInput"
+              type="file"
+              accept="image/*"
+              style="display: none"
+              @change="onPickFile"
+            />
+            <div class="preview-wrap">
+              <div v-if="form.imageUrl" class="preview-box">
+                <img :src="form.imageUrl" alt="预览" />
+                <div class="remove-img" @click="form.imageUrl = ''">移除图片</div>
               </div>
-            </el-upload>
-            <div v-if="form.imageUrl" class="remove-img" @click="form.imageUrl = ''">移除图片</div>
+              <div v-else class="preview-hint">
+                {{ uploading ? '图片上传中…' : '尚未选择图片，可现场拍照或从手机/电脑图库选择' }}
+              </div>
+            </div>
           </el-form-item>
 
           <div class="actions">
@@ -127,14 +139,35 @@ function beforeUpload(file) {
   return true
 }
 
-async function handleUpload(options) {
-  try {
-    const data = await uploadApi.upload(options.file)
-    form.imageUrl = data.url
-    ElMessage.success('图片上传成功')
-  } catch (e) {
-    ElMessage.error(e.message)
+const cameraInput = ref()
+const albumInput = ref()
+const uploading = ref(false)
+
+function pickCamera() {
+  cameraInput.value?.click()
+}
+
+function pickAlbum() {
+  albumInput.value?.click()
+}
+
+async function onPickFile(e) {
+  const input = e.target
+  const file = input.files && input.files[0]
+  if (!file) return
+  if (beforeUpload(file)) {
+    uploading.value = true
+    try {
+      const data = await uploadApi.upload(file)
+      form.imageUrl = data.url
+      ElMessage.success('图片上传成功')
+    } catch (err) {
+      ElMessage.error(err.message)
+    } finally {
+      uploading.value = false
+    }
   }
+  input.value = ''
 }
 
 async function submit() {
@@ -204,6 +237,39 @@ onMounted(async () => {
 }
 .row-item {
   flex: 1;
+}
+.img-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+.img-btn {
+  border-radius: 8px;
+}
+.preview-wrap {
+  margin-top: 12px;
+  width: 100%;
+}
+.preview-box {
+  width: 230px;
+}
+.preview-box img {
+  width: 230px;
+  height: 156px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #e6ebf5;
+  display: block;
+}
+.preview-hint {
+  width: 100%;
+  padding: 26px 16px;
+  border: 1px dashed #d3daea;
+  border-radius: 10px;
+  background: #fbfcfe;
+  color: #98a1b3;
+  font-size: 12.5px;
+  text-align: center;
 }
 .upload-box {
   width: 220px;
