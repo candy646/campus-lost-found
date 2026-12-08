@@ -10,6 +10,7 @@ import com.dianchi.lostfound.entity.User;
 import com.dianchi.lostfound.repository.CategoryRepository;
 import com.dianchi.lostfound.repository.ItemRepository;
 import com.dianchi.lostfound.repository.UserRepository;
+import com.dianchi.lostfound.security.CurrentUser;
 import com.dianchi.lostfound.security.LoginUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -38,12 +39,18 @@ public class ItemService {
 
     @Transactional(readOnly = true)
     public PageResult<ItemVO> page(String type, Long categoryId, String status, String keyword, int page, int size) {
+        // 首页/公开列表只展示管理员审核通过（PUBLISHED）的信息；
+        // 其他状态（待审核 PENDING / 已驳回 REJECTED）仅管理员可查询
+        String effectiveStatus = blankToNull(status);
+        if (effectiveStatus == null || (!Item.STATUS_PUBLISHED.equalsIgnoreCase(effectiveStatus) && !CurrentUser.isAdminOrNull())) {
+            effectiveStatus = Item.STATUS_PUBLISHED;
+        }
         PageRequest pageable = PageRequest.of(Math.max(page - 1, 0), Math.min(Math.max(size, 1), 50),
                 Sort.by(Sort.Direction.DESC, "createdAt"));
         Page<Item> result = itemRepository.search(
                 blankToNull(type),
                 categoryId,
-                blankToNull(status),
+                effectiveStatus,
                 blankToNull(keyword),
                 pageable);
         List<ItemVO> list = result.getContent().stream().map(ItemVO::from).toList();
@@ -61,6 +68,15 @@ public class ItemService {
     @Transactional
     public ItemVO detail(Long id) {
         Item item = itemRepository.findById(id).orElseThrow(() -> new BusinessException("信息不存在或已删除"));
+        // 待审核/已驳回的信息只有发布者本人或管理员可以查看详情
+        if (!Item.STATUS_PUBLISHED.equals(item.getStatus()) && !Item.STATUS_RETURNED.equals(item.getStatus())) {
+            LoginUser viewer = CurrentUser.getOrNull();
+            boolean owner = viewer != null && item.getUser() != null && item.getUser().getId().equals(viewer.id());
+            boolean admin = viewer != null && "ADMIN".equals(viewer.role());
+            if (!owner && !admin) {
+                throw new BusinessException("该信息正在等待管理员审核，暂不可查看");
+            }
+        }
         item.setViewCount(item.getViewCount() == null ? 1 : item.getViewCount() + 1);
         itemRepository.save(item);
         return ItemVO.from(item);
