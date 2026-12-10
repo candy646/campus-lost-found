@@ -26,12 +26,13 @@ public class StatsService {
     }
 
     public StatsVO overview() {
-        long total = itemRepository.count();
-        long lost = itemRepository.countByType(Item.TYPE_LOST);
-        long found = itemRepository.countByType(Item.TYPE_FOUND);
+        // 首页展示的口径：只统计管理员审核通过（PUBLISHED）的信息
+        long published = itemRepository.countByStatus(Item.STATUS_PUBLISHED);
+        long total = published;
+        long lost = itemRepository.countByTypeAndStatus(Item.TYPE_LOST, Item.STATUS_PUBLISHED);
+        long found = itemRepository.countByTypeAndStatus(Item.TYPE_FOUND, Item.STATUS_PUBLISHED);
         long returned = itemRepository.countByStatus(Item.STATUS_RETURNED);
         long pending = itemRepository.countByStatus(Item.STATUS_PENDING);
-        long published = itemRepository.countByStatus(Item.STATUS_PUBLISHED);
         long rejected = itemRepository.countByStatus(Item.STATUS_REJECTED);
 
         List<StatsVO.NameValue> categories = itemRepository.countGroupByCategory().stream()
