@@ -5,7 +5,7 @@
         <h1>丢了东西别着急，这里帮你找</h1>
         <p>汇集全校失物与招领信息，让每一件物品都能回到主人身边</p>
         <div class="search-box">
-          <input v-model="keyword" type="text" placeholder="搜索物品名称，如：蓝牙耳机、雨伞、充电宝…" @keyup.enter="doSearch" />
+          <input v-model="keyword" type="text" placeholder="搜索物品名称，如：校园卡、雨伞、蓝牙耳机…" @keyup.enter="doSearch" />
           <el-button type="primary" class="search-btn" @click="doSearch">搜索</el-button>
         </div>
       </div>
