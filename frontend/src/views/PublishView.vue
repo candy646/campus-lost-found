@@ -36,9 +36,14 @@
             </el-form-item>
           </div>
 
-          <el-form-item label="地点" prop="location">
-            <el-input v-model="form.location" placeholder="如：第二食堂二楼 / 图书馆四楼自习区" />
-          </el-form-item>
+          <div class="row">
+            <el-form-item label="地点" prop="location" class="row-item">
+              <el-input v-model="form.location" placeholder="如：第二食堂二楼 / 图书馆四楼自习区" />
+            </el-form-item>
+            <el-form-item label="联系电话" prop="contact" class="row-item">
+              <el-input v-model="form.contact" placeholder="如：13800001234" maxlength="20" />
+            </el-form-item>
+          </div>
 
           <el-form-item label="详细描述" prop="description">
             <el-input
@@ -53,8 +58,8 @@
 
           <el-form-item label="物品图片（可选，不添加也可以直接提交）">
             <div class="img-actions">
-              <el-button class="img-btn" @click="pickCamera">📷 现场拍照</el-button>
-              <el-button class="img-btn" @click="pickAlbum">🖼 从图库选择</el-button>
+              <el-button class="img-btn" @click="pickCamera">现场拍照</el-button>
+              <el-button class="img-btn" @click="pickAlbum">从图库选择</el-button>
             </div>
             <input
               ref="cameraInput"
@@ -114,6 +119,7 @@ const form = reactive({
   categoryId: null,
   title: '',
   location: '',
+  contact: '',
   description: '',
   happenTime: '',
   imageUrl: ''
@@ -124,6 +130,10 @@ const rules = {
   title: [{ required: true, message: '请输入物品名称', trigger: 'blur' }],
   categoryId: [{ required: true, message: '请选择物品分类', trigger: 'change' }],
   location: [{ required: true, message: '请输入地点', trigger: 'blur' }],
+  contact: [
+    { required: true, message: '请填写联系电话', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$|^0\d{2,3}-?\d{7,8}$/, message: '请填写正确的手机号或座机号', trigger: 'blur' }
+  ],
   description: [{ required: true, message: '请填写详细描述', trigger: 'blur' }]
 }
 
@@ -201,6 +211,7 @@ onMounted(async () => {
       categoryId: item.categoryId,
       title: item.title,
       location: item.location,
+      contact: item.contact || '',
       description: item.description,
       happenTime: item.happenTime ? item.happenTime.replace('T', ' ').slice(0, 19) : '',
       imageUrl: item.imageUrl || ''

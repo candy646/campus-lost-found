@@ -46,6 +46,9 @@ public class Item {
     @Column(name = "image_url", length = 255)
     private String imageUrl;
 
+    @Column(length = 20)
+    private String contact;
+
     @Column(nullable = false, length = 16)
     private String status = STATUS_PENDING;
 
@@ -84,6 +87,9 @@ public class Item {
 
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    public String getContact() { return contact; }
+    public void setContact(String contact) { this.contact = contact; }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }

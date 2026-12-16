@@ -80,4 +80,10 @@ public class ItemController {
     public ApiResponse<MessageVO> addMessage(@PathVariable Long id, @Valid @RequestBody MessageRequest request) {
         return ApiResponse.ok(messageService.add(CurrentUser.get(), id, request));
     }
+
+    @DeleteMapping("/{id}/messages/{messageId}")
+    public ApiResponse<Void> deleteMessage(@PathVariable Long id, @PathVariable Long messageId) {
+        messageService.delete(CurrentUser.get(), id, messageId);
+        return ApiResponse.ok();
+    }
 }

@@ -47,6 +47,7 @@ CREATE TABLE item (
     location    VARCHAR(120) DEFAULT NULL COMMENT '地点',
     happen_time DATETIME     DEFAULT NULL COMMENT '丢失/拾获时间',
     image_url   VARCHAR(255) DEFAULT NULL COMMENT '图片地址',
+    contact     VARCHAR(20)  DEFAULT NULL COMMENT '联系电话',
     status      VARCHAR(16)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/PUBLISHED/RETURNED/REJECTED',
     view_count  INT          DEFAULT 0 COMMENT '浏览量',
     created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
@@ -89,34 +90,25 @@ INSERT INTO category (id, name, sort_order) VALUES
 (4, '书籍', 4),
 (5, '其他', 5);
 
-INSERT INTO item (id, user_id, category_id, type, title, description, location, happen_time, image_url, status, view_count, created_at) VALUES
+INSERT INTO item (id, user_id, category_id, type, title, description, location, happen_time, image_url, contact, status, view_count, created_at) VALUES
 (2, 3, 2, 'FOUND', '华为 FreeBuds 无线耳机',
  '捡到一副华为 FreeBuds 无线耳机，蓝色椭圆充电盒，盒面印有 HUAWEI 字样，盒身有轻微磨痕，已交至图书馆前台，请描述特征后认领。',
- '图书馆四楼自习区', DATE_SUB(NOW(), INTERVAL 1 DAY), '/uploads/seed/earphone.jpg', 'PUBLISHED', 41, DATE_SUB(NOW(), INTERVAL 1 DAY)),
-(3, 2, 3, 'LOST', '宿舍钥匙（牛皮钥匙扣）',
- '一串钥匙，挂着牛皮钥匙扣、黄色葫芦形木柄和一个黑色钥匙，共三四把，钥匙圈上还系着一小片棕色牛皮，捡到请联系我。',
- '体育馆门口', DATE_SUB(NOW(), INTERVAL 2 DAY), '/uploads/seed/keys.jpg', 'PUBLISHED', 18, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+ '图书馆四楼自习区', DATE_SUB(NOW(), INTERVAL 1 DAY), '/uploads/seed/earphone.jpg', '13887654321', 'PUBLISHED', 41, DATE_SUB(NOW(), INTERVAL 1 DAY)),
 (4, 3, 4, 'FOUND', '《软件工程》教材',
  '《软件工程 原理、方法与项目实践》（代红、张美娜、黄政主编，人民邮电出版社），封面是堆叠鹅卵石的风景图，已放在第一教学楼值班室，可凭姓名认领。',
- '第一教学楼 305 教室', DATE_SUB(NOW(), INTERVAL 2 DAY), '/uploads/seed/book.jpg', 'PUBLISHED', 12, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+ '第一教学楼 305 教室', DATE_SUB(NOW(), INTERVAL 2 DAY), '/uploads/seed/book.jpg', '0871-63862145', 'PUBLISHED', 12, DATE_SUB(NOW(), INTERVAL 2 DAY)),
 (5, 4, 5, 'LOST', '蓝色保温杯',
  '500ml 蓝色不锈钢保温杯，杯身有轻微划痕，杯盖为黑色，杯身贴有一张卡通贴纸。',
- '学生活动中心一楼', DATE_SUB(NOW(), INTERVAL 3 DAY), '/uploads/seed/bottle.jpg', 'PUBLISHED', 9, DATE_SUB(NOW(), INTERVAL 3 DAY)),
-(6, 3, 5, 'FOUND', '蓝色双肩背包',
- '深蓝色双肩包，前袋有卡通小熊布贴，包内有两本课本、一把雨伞和一个笔记本，已交至图书馆一楼服务台。',
- '图书馆一楼大厅', DATE_SUB(NOW(), INTERVAL 3 DAY), '/uploads/seed/bag.jpg', 'PUBLISHED', 33, DATE_SUB(NOW(), INTERVAL 3 DAY)),
-(7, 4, 5, 'LOST', '黑色折叠雨伞',
- '黑色三折自动伞，伞柄为弯钩状，伞套已丢失，伞骨有一处小修补痕迹。',
- '三号教学楼 B 座走廊', DATE_SUB(NOW(), INTERVAL 4 DAY), '/uploads/seed/umbrella.jpg', 'PUBLISHED', 7, DATE_SUB(NOW(), INTERVAL 4 DAY)),
-(8, 2, 2, 'FOUND', 'ThinkPlus 金属 U 盘',
+ '学生活动中心一楼', DATE_SUB(NOW(), INTERVAL 3 DAY), '/uploads/seed/bottle.jpg', '13678781234', 'PUBLISHED', 9, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(8, 4, 2, 'FOUND', 'ThinkPlus 金属 U 盘',
  'ThinkPlus 黑色金属 U 盘，正面有一条红色装饰条，配黑色皮质钥匙扣保护套和金属环，已交至实验中心 A302。',
- '计算机实验室 A302', DATE_SUB(NOW(), INTERVAL 4 DAY), '/uploads/seed/usb.jpg', 'PUBLISHED', 21, DATE_SUB(NOW(), INTERVAL 4 DAY)),
-(9, 4, 2, 'LOST', '白色充电宝（20000mAh）',
- '白色充电宝，正面有一道浅灰色划痕，自带 Type-C 线，可能落在教室后排插座旁。',
- '第二教学楼 402 教室', DATE_SUB(NOW(), INTERVAL 5 HOUR), NULL, 'PENDING', 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
-(10, 2, 3, 'FOUND', '宿舍钥匙（已归还）',
+ '计算机实验室 A302', DATE_SUB(NOW(), INTERVAL 4 DAY), '/uploads/seed/usb.jpg', '15087112233', 'PUBLISHED', 21, DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(9, 4, 2, 'LOST', '白色充电宝（小米 20000mAh）',
+ '白色小米移动电源，正面印有 MI 标志，磨砂金属外壳，机身有细小划痕，可能落在教室后排插座旁。',
+ '第二教学楼 402 教室', DATE_SUB(NOW(), INTERVAL 5 HOUR), '/uploads/seed/powerbank.jpg', '13708714567', 'PUBLISHED', 0, DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+(10, 3, 3, 'FOUND', '宿舍钥匙（已归还）',
  '在宿管室门口捡到一串钥匙，已联系到失主并归还。',
- '六号宿舍楼一楼', DATE_SUB(NOW(), INTERVAL 6 DAY), '/uploads/seed/keys.jpg', 'RETURNED', 15, DATE_SUB(NOW(), INTERVAL 6 DAY));
+ '六号宿舍楼一楼', DATE_SUB(NOW(), INTERVAL 6 DAY), '/uploads/seed/keys.jpg', '15987123344', 'RETURNED', 15, DATE_SUB(NOW(), INTERVAL 6 DAY));
 
 INSERT INTO message (item_id, from_user_id, content, created_at) VALUES
 (2, 4, '请问耳机盒上有没有刻字？我的那副盒盖内侧有名字缩写。', DATE_SUB(NOW(), INTERVAL 18 HOUR));

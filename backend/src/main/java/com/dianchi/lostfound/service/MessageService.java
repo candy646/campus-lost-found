@@ -48,4 +48,22 @@ public class MessageService {
         messageRepository.save(message);
         return MessageVO.from(message);
     }
+
+    /**
+     * 删除留言：留言人本人可删除自己的留言，管理员可删除任意留言
+     */
+    @Transactional
+    public void delete(LoginUser loginUser, Long itemId, Long messageId) {
+        Message message = messageRepository.findById(messageId)
+                .orElseThrow(() -> new BusinessException("留言不存在或已删除"));
+        if (message.getItem() == null || !message.getItem().getId().equals(itemId)) {
+            throw new BusinessException("留言与信息不匹配");
+        }
+        boolean owner = message.getFromUser() != null && message.getFromUser().getId().equals(loginUser.id());
+        boolean admin = "ADMIN".equals(loginUser.role());
+        if (!owner && !admin) {
+            throw new BusinessException(403, "只能删除自己发布的留言");
+        }
+        messageRepository.delete(message);
+    }
 }

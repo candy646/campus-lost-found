@@ -29,6 +29,11 @@
             <div class="meta-row"><span class="key">发生时间</span><span>{{ pretty(item.happenTime) }}</span></div>
             <div class="meta-row"><span class="key">发布时间</span><span>{{ pretty(item.createdAt) }}</span></div>
             <div class="meta-row"><span class="key">发布人</span><span>{{ item.nickname }}</span></div>
+            <div class="meta-row">
+              <span class="key">联系电话</span>
+              <a v-if="item.contact" class="tel" :href="'tel:' + item.contact">{{ item.contact }}</a>
+              <span v-else class="muted">未填写</span>
+            </div>
           </div>
 
           <p class="desc">{{ item.description }}</p>
@@ -52,14 +57,20 @@
       </div>
 
       <div ref="messageBox" class="messages">
-        <h3>留言（{{ messages.length }}）</h3>
+        <h3>
+          留言区（{{ messages.length }} 条）
+          <span class="msg-tip">有人知道线索或需要核实物品特征，都可以在这里留言，所有人都能看到</span>
+        </h3>
         <div v-if="messages.length" class="message-list">
           <div v-for="msg in messages" :key="msg.id" class="message">
             <div class="avatar">{{ (msg.nickname || '匿').slice(0, 1) }}</div>
             <div class="message-body">
               <div class="message-head">
                 <span class="name">{{ msg.nickname }}</span>
-                <span class="time">{{ pretty(msg.createdAt) }}</span>
+                <span class="head-right">
+                  <span class="time">{{ pretty(msg.createdAt) }}</span>
+                  <span v-if="canDeleteMessage(msg)" class="msg-del" @click="removeMessage(msg)">删除</span>
+                </span>
               </div>
               <p>{{ msg.content }}</p>
             </div>
@@ -95,6 +106,23 @@ const sending = ref(false)
 const messageBox = ref(null)
 
 const isOwner = computed(() => item.value && userStore.user && item.value.userId === userStore.user.id)
+
+function canDeleteMessage(msg) {
+  const u = userStore.user
+  if (!u) return false
+  return msg.userId === u.id || u.role === 'ADMIN'
+}
+
+async function removeMessage(msg) {
+  try {
+    await ElMessageBox.confirm('确认删除这条留言？删除后不可恢复。', '删除留言', { type: 'warning' })
+    await itemApi.removeMessage(item.value.id, msg.id)
+    messages.value = await itemApi.messages(item.value.id)
+    ElMessage.success('留言已删除')
+  } catch (e) {
+    if (e !== 'cancel') ElMessage.error(e.message || '删除失败')
+  }
+}
 
 function statusText(status) {
   return { PENDING: '待审核', PUBLISHED: '已发布', RETURNED: '已归还', REJECTED: '已驳回' }[status] || status
@@ -251,6 +279,23 @@ onMounted(load)
 .messages h3 {
   font-size: 17px;
   margin-bottom: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.msg-tip {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #98a1b3;
+}
+.tel {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.muted {
+  color: #98a1b3;
 }
 .message {
   display: flex;
@@ -285,6 +330,19 @@ onMounted(load)
 }
 .time {
   color: #98a1b3;
+}
+.head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.msg-del {
+  color: var(--pink);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.msg-del:hover {
+  text-decoration: underline;
 }
 .message-body p {
   font-size: 14px;

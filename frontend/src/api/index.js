@@ -19,7 +19,8 @@ export const itemApi = {
   remove: (id) => http.delete(`/items/${id}`),
   changeStatus: (id, status) => http.patch(`/items/${id}/status`, { status }),
   messages: (id) => http.get(`/items/${id}/messages`),
-  addMessage: (id, content) => http.post(`/items/${id}/messages`, { content })
+  addMessage: (id, content) => http.post(`/items/${id}/messages`, { content }),
+  removeMessage: (id, messageId) => http.delete(`/items/${id}/messages/${messageId}`)
 }
 
 export const statsApi = {

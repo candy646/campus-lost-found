@@ -98,6 +98,7 @@ public class ItemService {
         item.setTitle(request.title());
         item.setDescription(request.description());
         item.setLocation(request.location());
+        item.setContact(request.contact());
         item.setImageUrl(request.imageUrl());
         item.setHappenTime(parseTime(request.happenTime()));
         item.setStatus(Item.STATUS_PENDING);
@@ -118,6 +119,7 @@ public class ItemService {
         item.setTitle(request.title());
         item.setDescription(request.description());
         item.setLocation(request.location());
+        item.setContact(request.contact());
         item.setImageUrl(request.imageUrl());
         item.setHappenTime(parseTime(request.happenTime()));
         item.setUpdatedAt(LocalDateTime.now());
