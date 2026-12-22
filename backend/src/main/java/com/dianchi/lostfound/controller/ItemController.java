@@ -32,9 +32,10 @@ public class ItemController {
                                                 @RequestParam(required = false) Long categoryId,
                                                 @RequestParam(required = false) String status,
                                                 @RequestParam(required = false) String keyword,
+                                                @RequestParam(required = false) String sort,
                                                 @RequestParam(defaultValue = "1") int page,
                                                 @RequestParam(defaultValue = "8") int size) {
-        return ApiResponse.ok(itemService.page(type, categoryId, status, keyword, page, size));
+        return ApiResponse.ok(itemService.page(type, categoryId, status, keyword, sort, page, size));
     }
 
     @GetMapping("/mine")
@@ -73,7 +74,8 @@ public class ItemController {
 
     @GetMapping("/{id}/messages")
     public ApiResponse<List<MessageVO>> messages(@PathVariable Long id) {
-        return ApiResponse.ok(messageService.listByItem(id));
+        // 公开接口：未登录只看到已审核通过的留言，登录用户额外看到自己待审核的留言
+        return ApiResponse.ok(messageService.listByItem(id, CurrentUser.getOrNull()));
     }
 
     @PostMapping("/{id}/messages")

@@ -53,4 +53,9 @@ public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificat
     List<Item> findByCreatedAtGreaterThanEqual(LocalDateTime start);
 
     List<Item> findTop5ByStatusOrderByViewCountDesc(String status);
+
+    long countByUserId(Long userId);
+
+    /** 下架超过指定时间的违规信息，供定时清理任务使用 */
+    List<Item> findByStatusAndAuditAtBefore(String status, LocalDateTime time);
 }

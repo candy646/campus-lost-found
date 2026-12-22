@@ -1,8 +1,8 @@
 <template>
   <div class="app">
-    <NavBar />
+    <NavBar v-if="!isAdminRoute" />
     <router-view />
-    <footer class="footer">
+    <footer v-if="!isAdminRoute" class="footer">
       <div class="container">
         <p>滇池学院 · 校园失物招领平台</p>
         <p class="sub">拾到物品请就近交至宿管室、图书馆前台或保卫处；认领时请携带有效证件核验</p>
@@ -12,7 +12,13 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import NavBar from './components/NavBar.vue'
+
+const route = useRoute()
+/** 管理后台使用独立控制台布局，不显示前台导航与页脚 */
+const isAdminRoute = computed(() => route.path.startsWith('/admin'))
 </script>
 
 <style scoped>

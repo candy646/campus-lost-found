@@ -1,6 +1,7 @@
 package com.dianchi.lostfound.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
@@ -13,6 +14,8 @@ public record RegisterRequest(
         String password,
 
         String nickname,
+
+        @Pattern(regexp = "^$|^1[3-9]\\d{9}$|^0\\d{2,3}-?\\d{7,8}$", message = "请输入 11 位手机号或带区号的座机号")
         String phone
 ) {
 }

@@ -34,4 +34,25 @@ public class AuthController {
     public ApiResponse<UserVO> me() {
         return ApiResponse.ok(authService.getUser(CurrentUser.id()));
     }
+
+    /** 个人中心：资料 + 发布/认领统计 */
+    @GetMapping("/profile")
+    public ApiResponse<com.dianchi.lostfound.dto.ProfileVO> profile() {
+        return ApiResponse.ok(authService.profile(CurrentUser.id()));
+    }
+
+    /** 修改昵称与手机号 */
+    @PutMapping("/profile")
+    public ApiResponse<com.dianchi.lostfound.dto.ProfileVO> updateProfile(
+            @Valid @RequestBody com.dianchi.lostfound.dto.ProfileUpdateRequest request) {
+        return ApiResponse.ok(authService.updateProfile(CurrentUser.id(), request));
+    }
+
+    /** 修改密码（校验原密码） */
+    @PutMapping("/password")
+    public ApiResponse<Void> changePassword(
+            @Valid @RequestBody com.dianchi.lostfound.dto.PasswordChangeRequest request) {
+        authService.changePassword(CurrentUser.id(), request);
+        return ApiResponse.ok(null);
+    }
 }

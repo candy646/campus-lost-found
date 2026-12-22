@@ -9,6 +9,7 @@ public record StatsVO(
         long returnedCount,
         long pendingCount,
         long userCount,
+        long pendingMessageCount,
         List<NameValue> categoryStats,
         List<NameValue> trend,
         List<NameValue> statusStats

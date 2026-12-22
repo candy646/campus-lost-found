@@ -10,6 +10,8 @@ CREATE DATABASE IF NOT EXISTS campus_lost_found
 
 USE campus_lost_found;
 
+DROP TABLE IF EXISTS notification;
+DROP TABLE IF EXISTS claim;
 DROP TABLE IF EXISTS message;
 DROP TABLE IF EXISTS item;
 DROP TABLE IF EXISTS category;
@@ -23,6 +25,7 @@ CREATE TABLE sys_user (
     nickname   VARCHAR(32)  DEFAULT NULL COMMENT '昵称',
     phone      VARCHAR(16)  DEFAULT NULL COMMENT '手机号',
     role       VARCHAR(16)  NOT NULL DEFAULT 'USER' COMMENT '角色 USER/ADMIN',
+    enabled    TINYINT(1)   NOT NULL DEFAULT 1 COMMENT '账号是否可用，1 启用 / 0 已禁用',
     created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uk_username (username)
@@ -49,6 +52,16 @@ CREATE TABLE item (
     image_url   VARCHAR(255) DEFAULT NULL COMMENT '图片地址',
     contact     VARCHAR(20)  DEFAULT NULL COMMENT '联系电话',
     status      VARCHAR(16)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/PUBLISHED/RETURNED/REJECTED',
+    audit_by    VARCHAR(32)  DEFAULT NULL COMMENT '最近一次审核的管理员用户名',
+    audit_at    DATETIME     DEFAULT NULL COMMENT '最近一次审核时间',
+    reject_reason VARCHAR(200) DEFAULT NULL COMMENT '驳回或下架理由',
+    claimant_id BIGINT       DEFAULT NULL COMMENT '认领通过后记录的认领人',
+    ledger_no   VARCHAR(32)  DEFAULT NULL COMMENT '失物入库编号（台账）',
+    storage_place VARCHAR(120) DEFAULT NULL COMMENT '存放位置',
+    outbound_note VARCHAR(200) DEFAULT NULL COMMENT '出库去向',
+    return_at   DATETIME     DEFAULT NULL COMMENT '归还时间',
+    return_by   VARCHAR(32)  DEFAULT NULL COMMENT '归还经办人',
+    return_note VARCHAR(200) DEFAULT NULL COMMENT '归还备注',
     view_count  INT          DEFAULT 0 COMMENT '浏览量',
     created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -57,7 +70,8 @@ CREATE TABLE item (
     KEY idx_category (category_id),
     KEY idx_user (user_id),
     CONSTRAINT fk_item_user FOREIGN KEY (user_id) REFERENCES sys_user (id),
-    CONSTRAINT fk_item_category FOREIGN KEY (category_id) REFERENCES category (id)
+    CONSTRAINT fk_item_category FOREIGN KEY (category_id) REFERENCES category (id),
+    CONSTRAINT fk_item_claimant FOREIGN KEY (claimant_id) REFERENCES sys_user (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '失物招领信息表';
 
 -- ---------- 留言表 ----------
@@ -67,11 +81,85 @@ CREATE TABLE message (
     from_user_id BIGINT       NOT NULL COMMENT '留言用户',
     content      VARCHAR(500) NOT NULL COMMENT '留言内容',
     created_at   DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    status       VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT '审核状态：PENDING 待审核 / PUBLISHED 已通过 / REJECTED 已驳回',
+    audit_by     VARCHAR(32)  DEFAULT NULL COMMENT '审核该留言的管理员用户名',
+    audit_at     DATETIME     DEFAULT NULL COMMENT '审核时间',
+    reject_reason VARCHAR(200) DEFAULT NULL COMMENT '驳回理由',
     PRIMARY KEY (id),
     KEY idx_item (item_id),
+    KEY idx_status (status),
     CONSTRAINT fk_message_item FOREIGN KEY (item_id) REFERENCES item (id) ON DELETE CASCADE,
     CONSTRAINT fk_message_user FOREIGN KEY (from_user_id) REFERENCES sys_user (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '留言表';
+
+-- ---------- 认领申请表 ----------
+CREATE TABLE claim (
+    id            BIGINT       NOT NULL AUTO_INCREMENT,
+    item_id       BIGINT       NOT NULL COMMENT '认领的信息',
+    applicant_id  BIGINT       NOT NULL COMMENT '申请人',
+    features      VARCHAR(500) NOT NULL COMMENT '认领人描述的物品特征',
+    lost_place    VARCHAR(120) DEFAULT NULL COMMENT '丢失地点',
+    lost_time     DATETIME     DEFAULT NULL COMMENT '丢失时间',
+    contact       VARCHAR(30)  DEFAULT NULL COMMENT '联系方式',
+    evidence_url  VARCHAR(255) DEFAULT NULL COMMENT '凭证照片地址',
+    status        VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING 待核验 / APPROVED 已通过 / REJECTED 已驳回',
+    created_at    DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    handled_by    VARCHAR(32)  DEFAULT NULL COMMENT '核验人用户名',
+    handled_at    DATETIME     DEFAULT NULL COMMENT '核验时间',
+    reject_reason VARCHAR(200) DEFAULT NULL COMMENT '驳回理由',
+    PRIMARY KEY (id),
+    KEY idx_claim_item (item_id),
+    KEY idx_claim_applicant (applicant_id),
+    KEY idx_claim_status (status),
+    CONSTRAINT fk_claim_item FOREIGN KEY (item_id) REFERENCES item (id) ON DELETE CASCADE,
+    CONSTRAINT fk_claim_user FOREIGN KEY (applicant_id) REFERENCES sys_user (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '认领申请表';
+
+-- ---------- 站内通知表 ----------
+CREATE TABLE notification (
+    id         BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id    BIGINT       NOT NULL COMMENT '接收人',
+    type       VARCHAR(32)  DEFAULT NULL COMMENT 'AUDIT 审核结果 / AUDIT_TASK 待审任务 / MESSAGE 留言 / CLAIM 认领',
+    title      VARCHAR(100) DEFAULT NULL COMMENT '通知标题',
+    content    VARCHAR(500) DEFAULT NULL COMMENT '通知内容',
+    link       VARCHAR(120) DEFAULT NULL COMMENT '跳转路由，例如 /item/2',
+    is_read    TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '0 未读 / 1 已读',
+    created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_notify_user (user_id, is_read),
+    CONSTRAINT fk_notify_user FOREIGN KEY (user_id) REFERENCES sys_user (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '站内通知表';
+
+-- ---------- 收藏表 ----------
+CREATE TABLE favorite (
+    id         BIGINT   NOT NULL AUTO_INCREMENT,
+    user_id    BIGINT   NOT NULL COMMENT '收藏人',
+    item_id    BIGINT   NOT NULL COMMENT '被收藏的信息',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_fav_user_item (user_id, item_id),
+    KEY idx_fav_item (item_id),
+    CONSTRAINT fk_fav_user FOREIGN KEY (user_id) REFERENCES sys_user (id) ON DELETE CASCADE,
+    CONSTRAINT fk_fav_item FOREIGN KEY (item_id) REFERENCES item (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '收藏表';
+
+-- ---------- 违规举报表 ----------
+CREATE TABLE report (
+    id          BIGINT       NOT NULL AUTO_INCREMENT,
+    item_id     BIGINT       NOT NULL COMMENT '被举报的信息',
+    reporter_id BIGINT       NOT NULL COMMENT '举报人',
+    reason      VARCHAR(300) NOT NULL COMMENT '举报原因',
+    status      VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING 待处理 / HANDLED 已下架 / IGNORED 已忽略',
+    created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
+    handled_by  VARCHAR(32)  DEFAULT NULL COMMENT '处理人用户名',
+    handled_at  DATETIME     DEFAULT NULL COMMENT '处理时间',
+    handle_note VARCHAR(200) DEFAULT NULL COMMENT '处理说明',
+    PRIMARY KEY (id),
+    KEY idx_report_item (item_id),
+    KEY idx_report_status (status),
+    CONSTRAINT fk_report_item FOREIGN KEY (item_id) REFERENCES item (id) ON DELETE CASCADE,
+    CONSTRAINT fk_report_user FOREIGN KEY (reporter_id) REFERENCES sys_user (id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '违规举报表';
 
 -- ============================================================
 -- 初始数据
@@ -113,5 +201,17 @@ INSERT INTO item (id, user_id, category_id, type, title, description, location, 
  '在宿管室门口捡到一串钥匙，已联系到失主并归还。',
  '六号宿舍楼一楼', DATE_SUB(NOW(), INTERVAL 6 DAY), '/uploads/seed/keys.jpg', '15987123344', 'RETURNED', 15, DATE_SUB(NOW(), INTERVAL 6 DAY));
 
-INSERT INTO message (item_id, from_user_id, content, created_at) VALUES
-(2, 4, '请问耳机盒上有没有刻字？我的那副盒盖内侧有名字缩写。', DATE_SUB(NOW(), INTERVAL 18 HOUR));
+INSERT INTO message (item_id, from_user_id, content, created_at, status) VALUES
+(2, 4, '请问耳机盒上有没有刻字？我的那副盒盖内侧有名字缩写。', DATE_SUB(NOW(), INTERVAL 18 HOUR), 'PUBLISHED'),
+(2, 4, '请问这副耳机还在图书馆前台吗？我下午可以过去认领。', DATE_SUB(NOW(), INTERVAL 2 HOUR), 'PENDING');
+
+-- 认领样例：宿舍钥匙已由张同学认领通过，耳机有一条待核验的认领申请
+UPDATE item SET claimant_id = 2 WHERE id = 10;
+
+INSERT INTO claim (item_id, applicant_id, features, lost_place, lost_time, contact, status, created_at, handled_by, handled_at) VALUES
+(10, 2, '钥匙串一共三把钥匙，挂着一个棕色小熊挂件，还带蓝色宿舍门禁卡套。',
+ '六号宿舍楼 412', DATE_SUB(NOW(), INTERVAL 6 DAY), '13800000001', 'APPROVED',
+ DATE_SUB(NOW(), INTERVAL 5 DAY), 'admin', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(2, 2, '耳机是白色的，充电盒盖内侧用记号笔写过我的学号后四位 2159，左耳塞有一处划痕。',
+ '图书馆四楼自习区', DATE_SUB(NOW(), INTERVAL 1 DAY), '13800000001', 'PENDING',
+ DATE_SUB(NOW(), INTERVAL 3 HOUR), NULL, NULL);

@@ -6,19 +6,27 @@
 
 :root {
   --primary: #2f6ef2;
-  --teal: #22b8b0;
+  --primary-dark: #1f57cf;
+  --primary-light: #eaf1ff;
+  --teal: #12b3a8;
   --pink: #ef5f7a;
-  --text: #1f2534;
+  --amber: #f0a020;
+  --text: #1b2334;
+  --text-2: #48536a;
   --gray: #7c8598;
-  --line: #eceff5;
-  --bg: #f4f6fb;
+  --line: #e9edf5;
+  --bg: #f4f6fc;
+  --card-shadow: 0 10px 30px rgba(21, 41, 88, 0.07);
+  --card-shadow-hover: 0 18px 40px rgba(21, 41, 88, 0.12);
+  --radius: 16px;
 }
 
 body {
-  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', 'Segoe UI', sans-serif;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.1px;
 }
 
 a {
@@ -33,5 +41,135 @@ a {
 }
 
 .page {
-  padding-bottom: 40px;
+  padding-bottom: 56px;
+}
+
+/* 通用卡片 */
+.surface {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* 细滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #d5dcea;
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #bcc6da;
+  background-clip: content-box;
+}
+
+/* ---------------- Element Plus 统一视觉 ---------------- */
+.el-button {
+  border-radius: 10px;
+  font-weight: 500;
+}
+.el-button--primary {
+  background: linear-gradient(135deg, #3f80ff, #2f6ef2);
+  border: none;
+  box-shadow: 0 6px 16px rgba(47, 110, 242, 0.24);
+}
+.el-button--primary:hover,
+.el-button--primary:focus {
+  background: linear-gradient(135deg, #2f6ef2, #2357d0);
+}
+/* link / text 形态的按钮不能套用实心渐变，否则文字与底色同色看不见 */
+.el-button--primary.is-link,
+.el-button--primary.is-text,
+.el-button--primary.is-plain {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.el-button--primary.is-link:hover,
+.el-button--primary.is-text:hover {
+  background: transparent;
+  color: #2357d0;
+  text-decoration: underline;
+}
+.el-button--primary.is-plain {
+  border-color: #cddbfa;
+  color: var(--primary);
+}
+.el-button--primary.is-plain:hover {
+  background: #eef4ff;
+}
+.el-button--large {
+  border-radius: 12px;
+  padding: 0 24px;
+  height: 44px;
+}
+.el-tag {
+  border-radius: 999px;
+  font-weight: 500;
+}
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #e3e8f2 inset;
+}
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--primary) inset;
+}
+.el-textarea__inner {
+  padding: 10px 12px;
+  line-height: 1.7;
+}
+.el-table {
+  --el-table-border-color: #eef1f7;
+  --el-table-header-bg-color: #f8faff;
+  --el-table-row-hover-bg-color: #f7faff;
+  font-size: 13.5px;
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+  color: #55607a;
+  font-size: 13px;
+}
+.el-dialog {
+  border-radius: 18px;
+  overflow: hidden;
+}
+.el-dialog__header {
+  padding: 20px 24px 8px;
+  font-weight: 700;
+}
+.el-dialog__body {
+  padding: 8px 24px 4px;
+}
+.el-dialog__footer {
+  padding: 12px 24px 20px;
+}
+.el-pagination.is-background .el-pager li {
+  border-radius: 8px;
+}
+.el-pager li.is-active {
+  background: linear-gradient(135deg, #3f80ff, #2f6ef2) !important;
+  box-shadow: 0 4px 10px rgba(47, 110, 242, 0.28);
+}
+.el-radio-button__inner {
+  border-radius: 10px !important;
+  border: 1px solid #e6eaf3 !important;
+  margin-right: 6px;
+  box-shadow: none !important;
+}
+.el-radio-button.is-active .el-radio-button__inner {
+  background: linear-gradient(135deg, #3f80ff, #2f6ef2);
+  border-color: transparent !important;
+}
+.el-message-box {
+  border-radius: 16px;
+}
+.el-empty__description p {
+  color: var(--gray);
 }

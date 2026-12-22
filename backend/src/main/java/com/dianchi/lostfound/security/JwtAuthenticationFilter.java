@@ -37,7 +37,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Claims claims = jwtService.parse(token);
                 Long userId = Long.valueOf(claims.getSubject());
                 User user = userRepository.findById(userId).orElse(null);
-                if (user != null) {
+                // 账号被管理员禁用后，手里已签发的令牌立即失效
+                if (user != null && user.getEnabled()) {
                     LoginUser loginUser = new LoginUser(user.getId(), user.getUsername(), user.getNickname(), user.getRole());
                     var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole()));
                     var authentication = new UsernamePasswordAuthenticationToken(loginUser, null, authorities);

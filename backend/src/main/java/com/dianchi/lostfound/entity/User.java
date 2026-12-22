@@ -31,6 +31,10 @@ public class User {
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    /** 账号是否可用，管理员可禁用 / 解禁 */
+    @Column(nullable = false)
+    private Boolean enabled = true;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -51,4 +55,7 @@ public class User {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public Boolean getEnabled() { return enabled == null || enabled; }
+    public void setEnabled(Boolean enabled) { this.enabled = enabled; }
 }

@@ -4,7 +4,7 @@
       <div class="panel">
         <div class="panel-head">
           <h2>{{ isEdit ? '编辑信息' : '发布失物 / 招领信息' }}</h2>
-          <p>信息提交后需管理员审核，审核通过后展示在首页</p>
+          <p>{{ hintText }}</p>
         </div>
 
         <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
@@ -16,7 +16,7 @@
           </el-form-item>
 
           <el-form-item label="物品名称" prop="title">
-            <el-input v-model="form.title" placeholder="如：学生校园卡、黑色蓝牙耳机" maxlength="80" show-word-limit />
+            <el-input v-model="form.title" placeholder="如：宿舍钥匙、黑色蓝牙耳机" maxlength="80" show-word-limit />
           </el-form-item>
 
           <div class="row">
@@ -104,6 +104,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { categoryApi, itemApi, uploadApi } from '../api'
+import { userStore } from '../store/user'
 
 const route = useRoute()
 const router = useRouter()
@@ -113,6 +114,13 @@ const submitting = ref(false)
 
 const editId = computed(() => route.query.id)
 const isEdit = computed(() => Boolean(editId.value))
+const isAdminUser = computed(() => userStore.user?.role === 'ADMIN')
+const hintText = computed(() => {
+  if (isAdminUser.value) return '管理员修改商品内容后保持当前审核状态，可直接在管理后台继续审核或下架'
+  return isEdit.value
+    ? '修改后信息会重新进入待审核，审核通过后再次展示在首页'
+    : '信息提交后需管理员审核，审核通过后展示在首页'
+})
 
 const form = reactive({
   type: 'LOST',
@@ -188,6 +196,11 @@ async function submit() {
       const payload = { ...form }
       if (isEdit.value) {
         await itemApi.update(editId.value, payload)
+        if (userStore.user?.role === 'ADMIN') {
+          ElMessage.success('修改成功，商品保持原审核状态')
+          router.push('/admin')
+          return
+        }
         ElMessage.success('修改成功，等待管理员重新审核')
       } else {
         await itemApi.create(payload)
@@ -222,25 +235,29 @@ onMounted(async () => {
 
 <style scoped>
 .narrow {
-  max-width: 760px;
+  max-width: 820px;
 }
 .panel {
-  margin-top: 30px;
+  margin-top: 28px;
   background: #fff;
-  border-radius: 16px;
-  padding: 30px 32px;
-  box-shadow: 0 10px 30px rgba(28, 45, 90, 0.08);
+  border-radius: 18px;
+  padding: 28px 30px 26px;
+  box-shadow: 0 14px 38px rgba(21, 41, 88, 0.08);
+  border: 1px solid rgba(233, 238, 249, 0.9);
 }
 .panel-head {
   margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px dashed var(--line);
 }
 .panel-head h2 {
   font-size: 22px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .panel-head p {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--gray);
+  line-height: 1.7;
 }
 .row {
   display: flex;
@@ -248,6 +265,7 @@ onMounted(async () => {
 }
 .row-item {
   flex: 1;
+  min-width: 0;
 }
 .img-actions {
   display: flex;
@@ -255,47 +273,48 @@ onMounted(async () => {
   width: 100%;
 }
 .img-btn {
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .preview-wrap {
   margin-top: 12px;
   width: 100%;
 }
 .preview-box {
-  width: 230px;
+  width: 240px;
 }
 .preview-box img {
-  width: 230px;
-  height: 156px;
+  width: 240px;
+  height: 160px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid #e6ebf5;
   display: block;
 }
 .preview-hint {
   width: 100%;
-  padding: 26px 16px;
+  padding: 28px 16px;
   border: 1px dashed #d3daea;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #fbfcfe;
   color: #98a1b3;
   font-size: 12.5px;
   text-align: center;
 }
 .upload-box {
-  width: 220px;
-  height: 150px;
-  border: 1px dashed #d3daea;
-  border-radius: 10px;
+  width: 230px;
+  height: 156px;
+  border: 1px dashed #ccd7ea;
+  border-radius: 12px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fbfcfe;
-  transition: border-color 0.2s;
+  background: linear-gradient(180deg, #fbfcff, #f5f8ff);
+  transition: all 0.2s;
 }
 .upload-box:hover {
   border-color: var(--primary);
+  background: #f4f8ff;
 }
 .upload-box img {
   width: 100%;
@@ -324,6 +343,17 @@ onMounted(async () => {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
+@media (max-width: 720px) {
+  .row {
+    flex-direction: column;
+    gap: 0;
+  }
+  .panel {
+    padding: 22px 18px;
+  }
 }
 </style>
